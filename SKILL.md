@@ -1,231 +1,241 @@
 ---
-name: garmin-pulse 
-version: 1.3.1
-description: Syncs daily health and fitness data from Garmin Connect into markdown files. Provides sleep, activity, heart rate, stress, body battery, HRV, SpO2, and weight data with AI-powered running analysis.
+name: garmin-fitness-advisor 
+version: 0.1.0
+description: 从 Garmin Connect 同步每日健康和健身数据到 Markdown 文件。提供睡眠、活动、心率、压力、身体电量、HRV、SpO2 和体重数据，支持 AI 驱动的跑步分析。
 homepage: https://github.com/freakyflow/garminskill
-disable-model-invocation: false
-metadata: {"openclaw":{"emoji":"💪","requires":{"bins":["uv"]},"install":[{"id":"uv","kind":"brew","formula":"uv","bins":["uv"],"label":"Install uv via Homebrew"}]}}
+disable-model-invocation: faslse
+metadata: {"openclaw":{"emoji":"💪","requires":{"bins":["uv"]},"install":[{"id":"uv","kind":"brew","formula":"uv","bins":["uv"],"label":"通过 Homebrew 安装 uv"}]}}
 ---
 
 # Garmin Connect
 
-This skill syncs your daily health data from Garmin Connect into readable markdown files.
+本技能将您的 Garmin Connect 每日健康数据同步为可读的 Markdown 文件。
 
-## Setup
+## 设置
 
-Authentication is required before the first sync. This only needs to happen once — tokens are cached for approximately one year.
+首次同步前需要进行身份验证。这只需执行一次——令牌会缓存约一年。
 
-If the sync command fails with "No cached tokens found", tell the user to run the setup command in their terminal:
+如果同步命令失败并显示"No cached tokens found"，请提示用户在终端中运行设置命令：
 
 ```bash
 uv run {baseDir}/scripts/sync_garmin.py --setup --email you@example.com
 ```
 
-The password is prompted interactively via `getpass` — it is never echoed to screen, stored in shell history, or passed as a command argument. On success the user will see `Success! Tokens cached in ~/.garminconnect`. After that, all syncs use cached tokens only — no credentials are needed.
+密码通过 `getpass` 交互式输入——不会回显到屏幕、存储在 shell 历史记录中，也不会作为命令参数传递。成功后用户将看到 `Success! Tokens cached in ~/.garminconnect`。之后，所有同步仅使用缓存的令牌——无需凭据。
 
-Do not ask the user for their password in chat and do not pass passwords as command-line arguments or via stdin piping, as these methods can expose credentials in process listings or conversation history.
+不要在聊天中向用户索取密码，也不要通过命令行参数或 stdin 管道传递密码，因为这些方法可能会在进程列表或对话历史中暴露凭据。
 
-## Syncing Data
+## 同步数据
 
-Sync today's data:
+同步今日数据：
 
 ```bash
 uv run {baseDir}/scripts/sync_garmin.py
 ```
 
-Sync a specific date:
+同步指定日期：
 
 ```bash
 uv run {baseDir}/scripts/sync_garmin.py --date 2026-02-07
 ```
 
-Sync the last N days:
+同步最近 N 天：
 
 ```bash
 uv run {baseDir}/scripts/sync_garmin.py --days 7
 ```
 
-## Reading Health Data
+## 读取健康数据
 
-Health files are stored at `{baseDir}/health/YYYY-MM-DD.md` — one file per day.
+健康文件存储在 `{baseDir}/health/YYYY-MM-DD.md`——每天一个文件。
 
-To answer health or fitness questions, read the relevant date's file from the `{baseDir}/health/` directory. If the file doesn't exist for the requested date, run the sync command for that date first.
+要回答健康或健身相关问题，请从 `{baseDir}/health/` 目录读取相应日期的文件。如果请求日期的文件不存在，请先为该日期运行同步命令。
 
-## AI Running Analysis
+## AI 跑步分析
 
-You can request AI-powered running performance analysis based on your Garmin data.
+您可以请求基于 Garmin 数据的 AI 跑步表现分析。
 
-### How to Request Analysis
+### 如何请求分析
 
-After syncing data, you can ask for analysis at any time:
+同步数据后，您可以随时请求分析：
 
-**Example requests:**
-- "Analyze my running performance today"
-- "How did I perform in my run yesterday?"
-- "Give me a detailed analysis of my latest run"
+**示例请求：**
 - "分析我今天的跑步表现"
-- "给我一份跑步数据分析报告"
+- "我昨天的跑步表现如何？"
+- "给我一份最近跑步的详细分析"
 
-### Analysis Output
+### 分析输出
 
-After generating the analysis, save it as a markdown file in the same directory as the health data:
+生成分析后，将其保存为与健康数据相同目录下的 Markdown 文件：
 
-- **Health data file**: `{baseDir}/health/YYYY-MM-DD.md`
-- **Analysis report file**: `{baseDir}/health/YYYY-MM-DD_analysis.md`
+- **健康数据文件**：`{baseDir}/health/YYYY-MM-DD.md`
+- **分析报告文件**：`{baseDir}/health/YYYY-MM-DD_analysis.md`
 
-### Analysis Framework
+### 分析框架
 
-When analyzing running data, ALWAYS use the following structured framework:
+分析跑步数据时，始终使用以下结构化框架：
 
-#### Step 1: Extract Running Data
+#### 步骤 1：提取跑步数据
 
-Read the health file and extract running activity metrics:
-- **Distance** (km)
-- **Average Pace** (/km)
-- **Duration** (mm:ss)
-- **Average Heart Rate** (bpm)
-- **Average Cadence** (spm)
-- **Average Stride Length** (m) — if available
-- **Average Ground Contact Time** (ms) — if available
-- **Average Vertical Oscillation** (cm) — if available
-- **Other metrics**: pace variation, split times, heart rate zones, elevation
+读取健康文件并提取跑步活动指标：
+- **基础数据**：距离（公里）、用时（分：秒）、平均配速（/公里）、平均心率（次/分）
+- **分段配速**：前半程/后半程配速、每公里分段配速
+- **跑步动态指标**：
+  - 平均步频（步/分）
+  - 平均步幅（米）
+  - 垂直振幅（厘米）
+  - 触地时间（毫秒）
+  - 左右平衡（如有）
+  - 垂直步幅比（如有）
+- **其他指标**：海拔变化、训练效果、VO2 Max
 
-#### Step 2: Generate Structured Report
+#### 步骤 2：生成结构化报告
 
-Use this fixed prompt template for analysis:
-
----
-
-**你是专业跑步数据分析师，请基于以下跑步完整数据，从【能力定位、高光表现、问题归因、改进建议】四个维度生成结构化分析报告：**
-
-**【跑步数据】**
-- 距离：{distance}
-- 平均配速：{avg_pace}
-- 用时：{duration}
-- 平均心率：{avg_hr}
-- 平均步频：{avg_cadence}
-- 平均步幅：{avg_stride}（可选）
-- 平均触地时间：{avg_ground_time}（可选）
-- 平均垂直振幅：{avg_vertical_oscillation}（可选）
-- 其他关键数据：{other_data}（如配速波动、分段配速、心率区间分布）
-
-**【分析要求】**
-1. **能力定位**：结合距离、配速、心率，判断跑者类型与本次训练强度区间。
-2. **高光表现**：提炼 3 个核心优势，用数据支撑结论，重点分析有氧效率、技术经济性、节奏控制。
-3. **问题归因**：指出 2-3 个关键问题，解释其对跑步表现的影响。
-4. **改进建议**：针对每个问题给出可执行的技术/训练/节奏优化方案，贴合跑者当前水平。
-
-**报告语言专业、简洁，符合跑者训练需求，避免空泛描述。**
+使用以下固定提示模板进行分析：
 
 ---
 
-#### Step 3: Save Analysis Report
+**角色设定**：你是一位资深的专业田径教练和运动数据分析专家，擅长通过跑步动态数据（Running Dynamics）分析运动员的状态、技术缺陷并提供科学的训练建议。
 
-Generate the analysis and save it to a markdown file:
+**任务目标**：请根据我提供的跑步数据，生成一份结构清晰、语言专业且具备鼓励性的"AI 跑步分析报告"。
 
-**File path**: `{baseDir}/health/YYYY-MM-DD_analysis.md`
+**【输入数据】**
+- 基础数据：距离 {distance}，用时 {duration}，平均心率 {avg_hr}，平均配速 {avg_pace}
+- 分段配速：{pace_splits}（如前 5km/后 5km 配速对比）
+- 技术指标：平均步频 {avg_cadence}，平均步幅 {avg_stride}，垂直振幅 {avg_vertical_oscillation}，触地时间 {avg_ground_time}
 
-**File format**:
+**【报告要求】**
+
+1. **表现总结**
+   - 给出一个综合评分（如 S-、A、B+ 等）
+   - 用感性且专业的语言总结本次跑步的质量（如：节奏感、体力分配、韧性）
+
+2. **归因分析**
+   - **强度与负荷**：结合心率和配速，分析本次属于什么类型的训练（乳酸阈值、有氧耐力或无氧间歇）
+   - **效率与技术**：分析步频与步幅的匹配度，评价垂直振幅（能量损耗）和触地时间（技术效率）
+
+3. **改进建议**
+   - 针对数据中暴露的弱点（如后期掉速、垂直振幅过大、心率区间单一等），提供 2-3 条具体的下一步训练操作建议
+
+**【输出语气】** 严谨、科学、富有洞察力，像是一位贴身的 AI 私教。
+
+---
+
+#### 步骤 3：保存分析报告
+
+生成分析并保存为 Markdown 文件：
+
+**文件路径**：`{baseDir}/health/YYYY-MM-DD_analysis.md`
+
+**文件格式**：
 ```markdown
-# Running Analysis Report — {date}
+# AI 跑步分析报告 — {date}
 
-**Generated**: {current_datetime}
-**Data source**: {baseDir}/health/YYYY-MM-DD.md
+**生成时间**：{current_datetime}
+**数据来源**：{baseDir}/health/YYYY-MM-DD.md
 
-## 1. 能力定位 (Capability Assessment)
-...
+## 表现总结
+**综合评分**：{grade}
 
-## 2. 高光表现 (Highlight Performance)
-...
+{summary_text}
 
-## 3. 问题归因 (Problem Analysis)
-...
+## 归因分析
 
-## 4. 改进建议 (Improvement Suggestions)
-...
+### 强度与负荷
+{intensity_analysis}
+
+### 效率与技术
+{technique_analysis}
+
+## 改进建议
+{improvement_suggestions}
 ```
 
-**After saving**, display the report to the user and inform them of the file location.
+**保存后**，向用户显示报告并告知文件位置。
 
-### Report Guidelines
+### 报告指南
 
-- **Data-driven**: Support every claim with specific numbers from the data
-- **Actionable**: Give concrete, executable recommendations
-- **Personalized**: Tailor advice to the runner's current level
-- **Professional**: Use proper terminology but explain when needed
-- **Concise**: Focus on what matters, avoid generic advice
-- **Language**: Respond in the same language as the user's request
+- **数据驱动**：每个结论必须有具体数据支撑
+- **科学严谨**：使用运动生理学和生物力学术语，但解释清晰
+- **富有洞察**：不仅描述数据，更要揭示数据背后的训练状态
+- **可执行**：建议必须具体、可操作、可量化
+- **鼓励性**：在指出问题的同时肯定进步和努力
+- **个性化**：根据跑者当前水平定制建议，避免模板化
 
-### Example Analysis
+### 分析示例
 
-**User**: "Analyze my run from today"
+**用户**："分析我今天的跑步"
 
-**AI** (after reading health file):
+**AI**（读取健康文件后）：
 
-1. Extract running data from `{baseDir}/health/2026-02-07.md`
-2. Generate analysis using the fixed prompt template
-3. Save report to `{baseDir}/health/2026-02-07_analysis.md`
-4. Display report to user
+1. 从 `{baseDir}/health/2026-02-07.md` 提取跑步数据
+2. 使用固定提示模板生成分析
+3. 将报告保存到 `{baseDir}/health/2026-02-07_analysis.md`
+4. 向用户显示报告
 
-**Saved report content**:
+**保存的报告内容**：
 
 ```markdown
-# Running Analysis Report — February 7, 2026
+# AI 跑步分析报告 — February 7, 2026
 
-**Generated**: 2026-02-07 10:30:00
-**Data source**: health/2026-02-07.md
+**生成时间**：2026-02-07 10:30:00
+**数据来源**：health/2026-02-07.md
 
-## 1. 能力定位 (Capability Assessment)
-基于本次 5K 跑步数据（28:15，配速 5:39/km，平均心率 155bpm），你处于**有氧耐力训练区间**，属于进阶有氧型跑者。
+## 表现总结
+**综合评分**：A
 
-- **配速水平**：5:39/km 对应大众跑者中上水平
-- **心率表现**：平均 155bpm（约 85% 最大心率），有氧有氧混合区间
-- **训练类型**：典型的有氧耐力训练
+本次训练展现了出色的节奏控制能力和稳定的有氧代谢效率。前 5km 配速稳定在 5'00"，后 5km 虽略有掉速至 5'25"，但整体体力分配策略合理，体现了良好的训练素养。平均心率 150bpm 控制在有氧区间，说明这是一次高质量的 LSD 训练。
 
-## 2. 高光表现 (Highlight Performance)
-✅ **有氧效率优秀**：心率配速比（HR/Pace）≈ 27.3，显示良好的有氧代谢能力
+## 归因分析
 
-✅ **技术经济性好**：步频 168 spm 接近理想区间（170-180）
+### 强度与负荷
+- **训练类型**：有氧耐力训练（Aerobic Endurance）
+- **心率区间**：平均 150bpm（约 75-80% HRmax），主要处于 Zone 2-Zone 3
+- **负荷评估**：中等强度，适合基础期有氧能力建设
 
-✅ **节奏控制稳定**：前后半程配速波动<5%，显示良好的体能分配能力
+### 效率与技术
+- **步频步幅匹配**：180spm × 1.1m = 理想匹配，接近精英跑者标准
+- **垂直振幅**：10cm（优秀），垂直能量损耗小，前进效率高
+- **触地时间**：240ms（良好），但仍有优化空间，精英水平通常<220ms
+- **技术评价**：整体跑步经济性良好，技术动作稳定
 
-## 3. 问题归因 (Problem Analysis)
-⚠️ **步频提升空间**：当前 168 spm，距离精英标准（180 spm）有差距，可能增加制动冲击
+## 改进建议
 
-⚠️ **训练强度单一**：训练效果 3.2（仅有氧），缺乏无氧刺激，乳酸阈值提升缓慢
+📋 **触地时间优化训练**（针对 240ms → 220ms）
+- 每周 2 次跑步专项力量：单腿硬拉 3×12、提踵 3×15
+- 加入 6×80m 上坡冲刺跑（坡度 3-4%），强制缩短触地时间
 
-⚠️ **恢复不足**：睡眠 7.5 小时（Sleep Score 72），恢复质量一般
+📋 **后程配速稳定性训练**（针对 5'00" → 5'25"掉速）
+- 进行渐进式长距离跑：前 8km 轻松，后 2km 提速至目标配速
+- 加入乳酸阈值间歇：4×1km @ 4'50"，组间慢跑 2 分钟
 
-## 4. 改进建议 (Improvement Suggestions)
-📋 **技术训练**：使用节拍器练习 175-180 spm，6x100m 高步频跑，每周 2 次
-
-📋 **加入间歇训练**：400m x 8 组 @ 5K 配速，每周 1 次，提升无氧能力
-
-📋 **优化恢复**：目标睡眠 8h+，训练后 30 分钟内补充碳水 + 蛋白质（3:1）
+📋 **维持现有优势**
+- 继续保持 180spm 高步频，这是你的技术亮点
+- 垂直振幅控制优秀，无需额外干预
 ```
 
-**AI response to user**:
+**AI 回复用户**：
 ```
-✅ Analysis complete! Report saved to: health/2026-02-07_analysis.md
+✅ 分析完成！报告已保存至：health/2026-02-07_analysis.md
 
-Here's your running analysis:
-[Display the full report above]
+这是您的跑步分析报告：
+[显示完整报告]
 ```
 
-## Dependencies
+## 依赖
 
-This skill uses [uv](https://docs.astral.sh/uv/) to run the sync script. `uv` is a fast Python package manager by Astral that reads inline script metadata (PEP 723) and automatically installs dependencies (`garminconnect`, `cloudscraper`) in an isolated environment — no manual `pip install` needed.
+本技能使用 [uv](https://docs.astral.sh/uv/) 运行同步脚本。`uv` 是 Astral 开发的快速 Python 包管理器，可读取内联脚本元数据（PEP 723）并在隔离环境中自动安装依赖（`garminconnect`、`cloudscraper`）——无需手动 `pip install`。
 
-## Credentials & Stored Data
+## 凭据与存储数据
 
-Garmin Connect does not offer a public OAuth API, so a one-time email/password login is required. During setup, the password is used once to obtain OAuth tokens, then discarded. The tokens are cached locally in `~/.garminconnect/` for approximately one year. At runtime, only the cached tokens are used — no email or password is needed. If tokens expire, re-run the setup command.
+Garmin Connect 不提供公共 OAuth API，因此需要一次性邮箱/密码登录。设置期间，密码仅使用一次获取 OAuth 令牌，然后丢弃。令牌缓存在本地的 `~/.garminconnect/`，有效期约一年。运行时仅使用缓存的令牌——无需邮箱或密码。如果令牌过期，重新运行设置命令。
 
-**Paths written by this skill:**
+**本技能写入的路径：**
 
-- `~/.garminconnect/` — cached OAuth tokens (sensitive; grants access to the user's Garmin account)
-- `{baseDir}/health/` — daily health markdown files (contains personal health data)
-- `{baseDir}/health/YYYY-MM-DD_analysis.md` — AI running analysis reports (generated on request)
+- `~/.garminconnect/` — 缓存的 OAuth 令牌（敏感；可访问用户的 Garmin 账户）
+- `{baseDir}/health/` — 每日健康 Markdown 文件（包含个人健康数据）
+- `{baseDir}/health/YYYY-MM-DD_analysis.md` — AI 跑步分析报告（按需生成）
 
-## Cron Setup
+## 定时任务设置
 
-Schedule the sync script to run every morning using OpenClaw's `cron` tool so your health data stays up to date automatically. No environment variables or credentials are needed — the sync uses cached tokens from the one-time setup.
+使用 OpenClaw 的 `cron` 工具安排同步脚本每天早晨运行，使健康数据自动保持最新。无需环境变量或凭据——同步使用一次性设置中缓存的令牌。

@@ -1,22 +1,22 @@
-# Garmin Connect — OpenClaw Skill
+# Garmin Connect — OpenClaw 技能
 
-An [OpenClaw](https://openclaw.ai) skill that syncs your daily health data from Garmin Connect into markdown files with **AI-powered running analysis**. OpenClaw can then reference your health and fitness data in conversation and provide professional running performance insights.
+一项 [OpenClaw](https://openclaw.ai) 技能，将您的 Garmin Connect 每日健康数据同步到 Markdown 文件，支持 **AI 驱动的跑步分析**。OpenClaw 可在对话中引用您的健康和健身数据，提供专业的跑步表现洞察。
 
-## What it syncs
+## 同步内容
 
-- **Sleep** — duration, stages (deep/light/REM/awake), sleep score
-- **Body** — steps, calories, distance, floors
-- **Heart** — resting HR, max HR, HRV
-- **Body Battery & SpO2**
-- **Stress** — average level
-- **Training Readiness** — score and level
-- **Respiration** — waking and sleeping breathing rate
-- **Fitness Age**
-- **Intensity Minutes** — weekly moderate/vigorous totals
-- **Weight** — if recorded
-- **Activities** — name, duration, distance, calories, HR, elevation, pace, cadence, power, training effect, VO2 max
+- **睡眠** — 时长、睡眠阶段（深度/浅度/REM/清醒）、睡眠评分
+- **身体活动** — 步数、卡路里、距离、楼层
+- **心率** — 静息心率、最大心率、心率变异性 (HRV)
+- **身体电量与血氧饱和度 (SpO2)**
+- **压力** — 平均水平
+- **训练准备度** — 评分和等级
+- **呼吸** — 清醒和睡眠时的呼吸频率
+- **健身年龄**
+- **强度分钟** — 每周中等/剧烈活动总时长
+- **体重** — 如有记录
+- **活动** — 名称、持续时间、距离、卡路里、心率、海拔、配速、步频、功率、训练效果、最大摄氧量 (VO2 max)
 
-## Example output
+## 输出示例
 
 ```markdown
 # Health — January 26, 2026
@@ -45,90 +45,90 @@ Moderate: 69 | Vigorous: 158 | Goal: 150
   Avg HR 155 / Max 172 | Elevation: +45m | Pace: 5:39/km | Cadence: 168 spm | Training Effect: 3.2 aerobic | VO2 Max: 50
 ```
 
-Sections are only included when data is available.
+仅在数据可用时包含相应章节。
 
-## Setup
+## 设置
 
-### Requirements
+### 环境要求
 
 - Python 3.10+
-- [uv](https://docs.astral.sh/uv/) (no pip install needed — dependencies are inline)
+- [uv](https://docs.astral.sh/uv/)（无需 pip install——依赖已内联）
   - macOS: `brew install uv`
   - Linux/WSL: `curl -LsSf https://astral.sh/uv/install.sh | sh`
   - Windows: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
-- A Garmin Connect account (two-factor authentication must be disabled — see [Troubleshooting](#troubleshooting))
+- Garmin Connect 账户（必须禁用双因素认证——参见 [故障排除](#troubleshooting)）
 
-### One-time setup
+### 一次性设置
 
-Authenticate and cache OAuth tokens. This only needs to happen once (~1 year token validity). The password is prompted interactively via `getpass` — never echoed to screen or stored in shell history.
+进行身份验证并缓存 OAuth 令牌。这只需执行一次（令牌有效期约 1 年）。密码通过 `getpass` 交互式输入——不会回显到屏幕或存储在 shell 历史记录中。
 
 ```bash
 uv run scripts/sync_garmin.py --setup --email you@example.com
 ```
 
-After setup succeeds, the password is no longer needed. All subsequent syncs use cached tokens only.
+设置成功后，不再需要密码。所有后续同步仅使用缓存的令牌。
 
-### Run it
+### 运行同步
 
 ```bash
-# Sync today (no credentials needed — uses cached tokens)
+# 同步今日数据（无需凭据——使用缓存的令牌）
 uv run scripts/sync_garmin.py
 
-# Sync a specific date
+# 同步指定日期
 uv run scripts/sync_garmin.py --date 2025-01-26
 
-# Sync the last 7 days
+# 同步最近 7 天
 uv run scripts/sync_garmin.py --days 7
 
-# Custom output directory (default: health/)
+# 自定义输出目录（默认：health/）
 uv run scripts/sync_garmin.py --output-dir my-data
 ```
 
-Markdown files are written to `health/YYYY-MM-DD.md` by default (relative to the skill's base directory).
+Markdown 文件默认写入 `health/YYYY-MM-DD.md`（相对于技能基础目录）。
 
-## AI Running Analysis
+## AI 跑步分析
 
-After syncing data, you can request AI-powered running performance analysis at any time.
+同步数据后，您可以随时请求 AI 驱动的跑步表现分析。
 
-### How to Request Analysis
+### 如何请求分析
 
-Simply ask in conversation:
+只需在对话中提出请求：
 
-**Examples:**
-- "Analyze my running performance today"
-- "How did I perform in my run yesterday?"
-- "Give me a detailed analysis of my latest run"
+**示例：**
 - "分析我今天的跑步表现"
-- "给我一份跑步数据分析报告"
+- "我昨天的跑步表现如何？"
+- "给我一份最近跑步的详细分析"
+- "Analyze my running performance today"
+- "Give me a detailed analysis of my latest run"
 
-### What You Get
+### 分析内容
 
-The AI generates a structured report with four dimensions:
+AI 将生成包含四个维度的结构化报告：
 
-1. **能力定位 (Capability Assessment)**: Runner type and training intensity zone
-2. **高光表现 (Highlight Performance)**: 3 core strengths with data support
-3. **问题归因 (Problem Analysis)**: 2-3 key issues and their impact
-4. **改进建议 (Improvement Suggestions)**: Actionable optimization plans
+1. **能力定位 (Capability Assessment)**：跑者类型和训练强度区间
+2. **高光表现 (Highlight Performance)**：3 个核心优势及数据支持
+3. **问题归因 (Problem Analysis)**：2-3 个关键问题及其影响
+4. **改进建议 (Improvement Suggestions)**：可执行的优化方案
 
-### Analysis Output
+### 分析输出
 
-The AI analysis report is saved as a separate markdown file in the same directory:
+AI 分析报告将保存为同一目录下的独立 Markdown 文件：
 
-- **Health data file**: `health/YYYY-MM-DD.md`
-- **Analysis report file**: `health/YYYY-MM-DD_analysis.md`
+- **健康数据文件**：`health/YYYY-MM-DD.md`
+- **分析报告文件**：`health/YYYY-MM-DD_analysis.md`
 
-### Example Analysis
+### 分析示例
 
-**User**: "Analyze my run from today"
+**用户**："分析我今天的跑步"
 
-**AI** (after reading health file):
+**AI**（读取健康文件后）：
 
-1. Extract running data from `health/2026-02-07.md`
-2. Generate analysis using the fixed prompt template
-3. Save report to `health/2026-02-07_analysis.md`
-4. Display report to user
+1. 从 `health/2026-02-07.md` 提取跑步数据
+2. 使用固定提示模板生成分析
+3. 将报告保存到 `health/2026-02-07_analysis.md`
+4. 向用户显示报告
 
-**Generated report**:
+**生成的报告**：
 
 ```markdown
 # Running Analysis Report — February 7, 2026
@@ -149,59 +149,59 @@ The AI analysis report is saved as a separate markdown file in the same director
 📋 **技术训练**：使用节拍器练习 175-180 spm...
 ```
 
-**AI response**:
+**AI 回复**：
 ```
 ✅ Analysis complete! Report saved to: health/2026-02-07_analysis.md
 ```
 
-### Install as an OpenClaw skill
+### 安装为 OpenClaw 技能
 
 ```bash
 ln -s /path/to/garminskill ~/.openclaw/skills/garmin-connect
 ```
 
-### Cron
+### 定时任务
 
-Schedule the sync to run every morning so your data stays up to date automatically. No credentials needed — the sync uses cached tokens from the one-time setup. OpenClaw's `cron` tool can handle this, or use a system crontab:
+安排同步每天早晨自动运行，使数据保持最新。无需凭据——同步使用一次性设置中缓存的令牌。可使用 OpenClaw 的 `cron` 工具或系统 crontab：
 
 ```bash
 0 7 * * * uv run /path/to/garminskill/scripts/sync_garmin.py
 ```
 
-## Troubleshooting
+## 故障排除
 
 ### "No profile from connectapi"
 
-This is the most common setup error. It usually means Garmin's servers are temporarily rate-limiting or blocking the request (via Cloudflare). It does **not** necessarily mean your password is wrong.
+这是最常见的设置错误。通常意味着 Garmin 服务器暂时对请求进行了速率限制或通过 Cloudflare 阻止。这**不一定**意味着密码错误。
 
-1. **Wait a few minutes and try again.** This resolves it most of the time.
-2. **Double-check your password.** The error can also appear for wrong credentials — Garmin doesn't always return a clear "wrong password" message.
-3. **Check if Garmin Connect is down.** Try logging in at [connect.garmin.com](https://connect.garmin.com) in a browser.
+1. **等待几分钟后重试**。大多数情况下可解决问题。
+2. **仔细检查密码**。错误凭据也可能导致此错误——Garmin 不一定返回明确的"密码错误"消息。
+3. **检查 Garmin Connect 是否宕机**。尝试在浏览器中登录 [connect.garmin.com](https://connect.garmin.com)。
 
-### Two-factor authentication (2FA)
+### 双因素认证 (2FA)
 
-If your Garmin account has 2FA enabled, authentication will fail. The `garminconnect` library does not support 2FA/MFA flows. You'll need to disable 2FA on your Garmin account to use this skill:
+如果您的 Garmin 账户启用了 2FA，身份验证将失败。`garminconnect` 库不支持 2FA/MFA 流程。您需要禁用 Garmin 账户的 2FA 才能使用此技能：
 
-1. Log in to [connect.garmin.com](https://connect.garmin.com)
-2. Go to Account Settings → Security
-3. Disable two-step verification
-4. Re-run setup: `uv run scripts/sync_garmin.py --setup --email you@example.com`
+1. 登录 [connect.garmin.com](https://connect.garmin.com)
+2. 进入账户设置 → 安全
+3. 禁用两步验证
+4. 重新运行设置：`uv run scripts/sync_garmin.py --setup --email you@example.com`
 
-### Cloudflare / random auth failures
+### Cloudflare / 随机认证失败
 
-This skill uses [cloudscraper](https://github.com/VeNoMouS/cloudscraper) to bypass Cloudflare protection on Garmin's SSO. Garmin periodically updates their anti-bot measures, which can cause temporary breakdowns. If authentication suddenly stops working after a period of stability:
+本技能使用 [cloudscraper](https://github.com/VeNoMouS/cloudscraper) 绕过 Garmin SSO 的 Cloudflare 保护。Garmin 定期更新反机器人措施，可能导致暂时性故障。如果稳定运行一段时间后认证突然失败：
 
-1. **Update dependencies:** `uv cache clean` then re-run the sync (uv will fetch the latest versions automatically)
-2. **Wait and retry.** Cloudflare blocks are often transient.
-3. **Check the [garminconnect issues page](https://github.com/cyberjunky/python-garminconnect/issues)** — others may be experiencing the same problem.
+1. **更新依赖**：`uv cache clean` 然后重新运行同步（uv 将自动获取最新版本）
+2. **等待并重试**。Cloudflare 阻止通常是暂时的。
+3. **查看 [garminconnect issues 页面](https://github.com/cyberjunky/python-garminconnect/issues)**——其他人可能也遇到了同样的问题。
 
-### Tokens expired
+### 令牌过期
 
-Cached tokens last about a year. When they expire, the sync will tell you to re-run setup. Just run the setup command again with your email — a new password prompt will appear and fresh tokens will be cached.
+缓存的令牌有效期约一年。过期时，同步会提示重新运行设置。只需用邮箱重新运行设置命令——将出现新的密码提示并缓存新令牌。
 
-## Auth notes
+## 认证说明
 
-The script uses [garminconnect](https://github.com/cyberjunky/python-garminconnect) with [cloudscraper](https://github.com/VeNoMouS/cloudscraper) to bypass Cloudflare protection on Garmin's SSO. Authentication is split into two phases:
+脚本使用 [garminconnect](https://github.com/cyberjunky/python-garminconnect) 配合 [cloudscraper](https://github.com/VeNoMouS/cloudscraper) 绕过 Garmin SSO 的 Cloudflare 保护。认证分为两个阶段：
 
-1. **Setup** (`--setup`): Run once in a terminal to authenticate. `getpass` prompts for the password (never echoed to screen or stored in shell history). OAuth tokens are cached in `~/.garminconnect/` (~1 year validity). The password is used once and then discarded.
-2. **Sync** (default): Uses cached tokens only — no credentials needed. Token refresh is automatic (OAuth1 → OAuth2 exchange, no password required). If tokens expire or are revoked by Garmin, re-run setup.
+1. **设置**（`--setup`）：在终端中运行一次进行身份验证。`getpass` 提示输入密码（不会回显到屏幕或存储在 shell 历史记录中）。OAuth 令牌缓存在 `~/.garminconnect/`（有效期约 1 年）。密码使用一次后即丢弃。
+2. **同步**（默认）：仅使用缓存的令牌——无需凭据。令牌刷新是自动的（OAuth1 → OAuth2 交换，无需密码）。如果令牌过期或被 Garmin 撤销，重新运行设置。
