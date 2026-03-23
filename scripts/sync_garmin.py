@@ -18,6 +18,7 @@ from garminconnect import Garmin
 BASE_DIR = Path(__file__).resolve().parent.parent
 TOKEN_DIR = Path.home() / ".garminconnect"
 VERBOSE = False
+DEBUG = False
 IS_CN = True  # Use Garmin China (garmin.cn) by default
 
 
@@ -475,6 +476,15 @@ def fetch_activities(client: Garmin, day: str) -> str | None:
     if not activities:
         return None
 
+    # Debug mode: export full activity data to JSON file
+    if DEBUG:
+        import json
+        debug_file = BASE_DIR / "debug" / f"{day}_activities.json"
+        debug_file.parent.mkdir(parents=True, exist_ok=True)
+        with open(debug_file, 'w', encoding='utf-8') as f:
+            json.dump(activities, f, indent=2, ensure_ascii=False)
+        print(f"  [debug] Full activity data exported to {debug_file}")
+
     lines = ["## Activities"]
     for act in activities:
         name = act.get("activityName", "Activity")
@@ -516,6 +526,23 @@ def fetch_activities(client: Garmin, day: str) -> str | None:
         cadence = act.get("averageRunningCadenceInStepsPerMinute")
         if cadence and cadence > 0:
             details.append(f"Cadence: {int(cadence)} spm")
+
+        # Running Dynamics data
+        stride = act.get("avgStrideLength")
+        if stride and stride > 0:
+            details.append(f"Stride: {stride / 100:.1f} m")
+
+        vertical_osc = act.get("avgVerticalOscillation")
+        if vertical_osc and vertical_osc > 0:
+            details.append(f"Vert Osc: {vertical_osc:.1f} cm")
+
+        ground_time = act.get("avgGroundContactTime")
+        if ground_time and ground_time > 0:
+            details.append(f"Ground Time: {int(ground_time)} ms")
+
+        vertical_ratio = act.get("avgVerticalRatio")
+        if vertical_ratio and vertical_ratio > 0:
+            details.append(f"Vert Ratio: {vertical_ratio:.1f}%")
 
         avg_power = act.get("avgPower")
         if avg_power and avg_power > 0:
@@ -600,6 +627,7 @@ def main() -> None:
     parser.add_argument("--date", type=str, help="Specific date to sync (YYYY-MM-DD). Default: today.")
     parser.add_argument("--days", type=int, help="Sync the last N days.")
     parser.add_argument("--verbose", action="store_true", help="Show detailed error info for failed data fetches.")
+    parser.add_argument("--debug", action="store_true", help="Export full activity data to JSON for debugging.")
     parser.add_argument(
         "--output-dir",
         type=str,
@@ -608,8 +636,9 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    global VERBOSE
+    global VERBOSE, DEBUG
     VERBOSE = args.verbose
+    DEBUG = args.debug
 
     if args.setup:
         if not args.email:
